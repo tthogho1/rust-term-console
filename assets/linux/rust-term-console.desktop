@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=rust-term-console
+Comment=SSH/Telnet/serial terminal console
+Exec=rust-term-console
+Icon=rust-term-console
+Terminal=false
+Categories=Utility;TerminalEmulator;

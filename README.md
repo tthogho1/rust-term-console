@@ -19,8 +19,37 @@ cargo build --release
 
 Binary lands at `target/release/rust-term-console` (`.exe` on Windows). Run
 it directly — no command-line arguments needed; a window opens with the
-connect panel already open. Use the **Connection** button in the header to
-show or hide it. Tick **Save session log to file** in the connect panel and
+connect panel already open.
+
+The GitHub Release assets (see `.github/workflows/release.yml`) show a
+placeholder terminal-prompt icon (`assets/icon-master.png`; swap it and
+regenerate the files under `assets/` to replace it) as the file itself,
+per OS:
+
+- **Windows**: `assets/windows/icon.ico` is embedded into the `.exe` at
+  build time by `build.rs` (via the `winresource` crate), so Explorer and
+  the taskbar both show it — no separate packaging step needed.
+- **macOS**: the release tarball contains `rust-term-console.app`, not a
+  bare binary — `assets/macos/icon.icns` and `assets/macos/Info.plist`
+  (with its version filled in from the release tag) make Finder show the
+  icon. It's unsigned, so macOS will still warn that the developer isn't
+  verified on first launch, the same as it already would for a plain
+  downloaded binary.
+- **Linux**: the release tarball also includes
+  `assets/linux/rust-term-console.desktop` and `icon-256.png`. Neither is
+  installed automatically (there's no installer) — copy them to
+  `~/.local/share/applications/` and
+  `~/.local/share/icons/hicolor/256x256/apps/rust-term-console.png`
+  yourself to get the icon in a file manager or app launcher.
+
+A plain `cargo build --release` (as above) only ever produces the bare
+binary; the icon only shows up on the file itself for Windows (via
+`build.rs`, which always runs) and for the packaged Release assets —
+building locally on macOS/Linux doesn't produce a `.app`/`.desktop` on its
+own.
+
+Use the **Connection** button in the header to show or hide the connect
+panel. Tick **Save session log to file** in the connect panel and
 give a path (`~/` is expanded, missing folders are created) to also append
 the log to a file; a `● LOG` marker in the header shows it is active. Logging
 can also be started or stopped while connected from the header's **Log**
@@ -302,6 +331,11 @@ Matches the spec's phased roadmap — not yet implemented:
   recursing. Disconnecting (or the remote closing the connection) while
   a transfer is running will fail it with an error rather than resuming
   later.
+- The Release assets' app icon (see "Build" above) is a generated
+  placeholder, not a real logo. The macOS `.app` and Windows `.exe` are
+  also unsigned, so first launch triggers an "unidentified developer"
+  warning either way; the Linux `.desktop`/icon files need to be copied
+  into place by hand, since there's no installer.
 - Telnet always negotiates plain NVT mode, refusing every option (FR-O1 is
   done, but see `transport/telnet.rs`): no character-at-a-time input (the
   input bar sends whole lines either way, so this matches how SSH/serial

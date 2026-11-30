@@ -60,12 +60,17 @@ pub fn run(session: &Session, direction: &Direction, mut on_event: impl FnMut(Ev
 }
 
 fn upload(session: &Session, local: &Path, remote: &Path, on_event: &mut impl FnMut(Event)) -> Result<()> {
+    // Checked before opening, not via the metadata of an opened handle:
+    // unlike Unix, Windows' `File::open` itself fails on a directory
+    // (with a generic "Access is denied", not anything mentioning
+    // "directory"), so checking after the fact would give a confusing
+    // error on Windows instead of this one clear message everywhere.
+    if local.is_dir() {
+        bail!("'{}' is a directory; only single-file transfers are supported", local.display());
+    }
     let mut file =
         File::open(local).with_context(|| format!("failed to open local file '{}'", local.display()))?;
     let metadata = file.metadata().context("failed to read local file metadata")?;
-    if metadata.is_dir() {
-        bail!("'{}' is a directory; only single-file transfers are supported", local.display());
-    }
     let size = metadata.len();
     let mode = file_mode(&metadata);
 
