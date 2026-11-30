@@ -161,12 +161,17 @@ mod tests {
 
     #[test]
     fn refused_connection_fails_fast_not_after_the_full_timeout() {
-        // Nothing listens on port 1; the OS refuses it almost immediately,
-        // well before a generous 5s timeout would ever matter.
+        // Nothing listens on port 1; the OS refuses it quickly, well
+        // before a generous 5s timeout would ever matter. The bound here
+        // is deliberately loose (not, say, 1s) — Windows CI runners have
+        // been observed taking noticeably longer than macOS/Linux to
+        // refuse even a loopback connection, and the point of this test
+        // is only to rule out "waits out the entire timeout regardless",
+        // not to pin down exact refusal latency on any given OS.
         let start = Instant::now();
         let result = connect_tcp_with_timeout("127.0.0.1:1", Duration::from_secs(5));
         assert!(result.is_err());
-        assert!(start.elapsed() < Duration::from_secs(1), "a refused connection should not wait out the timeout");
+        assert!(start.elapsed() < Duration::from_secs(3), "a refused connection should not wait out the timeout");
     }
 
     #[test]
