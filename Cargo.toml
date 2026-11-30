@@ -16,3 +16,6 @@ serialport = "4.10.1"
 ssh2 = "0.9.6"
 toml = "1.1.6"
 vt100 = "0.18.1"
+
+[build-dependencies]
+winresource = "0.1.34"

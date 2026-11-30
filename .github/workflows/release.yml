@@ -64,11 +64,31 @@ jobs:
       - name: Build release binary
         run: cargo build --release --verbose
 
-      - name: Package (Linux/macOS)
-        if: runner.os != 'Windows'
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
         run: |
           mkdir dist
           cp target/release/rust-term-console dist/
+          cp README.md dist/
+          cp assets/linux/rust-term-console.desktop dist/
+          cp assets/linux/icon-256.png dist/
+          tar -czf "${{ matrix.asset_name }}" -C dist .
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          # Bare Unix binaries have no Finder icon slot; only a proper
+          # .app bundle (with an Info.plist naming an .icns) does.
+          version="${GITHUB_REF_NAME#v}"
+          if [ "$version" = "$GITHUB_REF_NAME" ]; then
+            version="0.0.0" # not a vX.Y.Z tag (e.g. a workflow_dispatch run)
+          fi
+          app="dist/rust-term-console.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp target/release/rust-term-console "$app/Contents/MacOS/"
+          chmod +x "$app/Contents/MacOS/rust-term-console"
+          cp assets/macos/icon.icns "$app/Contents/Resources/"
+          sed "s/0\.0\.0/$version/g" assets/macos/Info.plist > "$app/Contents/Info.plist"
           cp README.md dist/
           tar -czf "${{ matrix.asset_name }}" -C dist .
 
